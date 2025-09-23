@@ -40,7 +40,7 @@ input[type=number]:focus, .yn-btn:focus, .btn:focus{outline:none;box-shadow:0 6p
   --primary-2: #ffb56b;
   --accent: #ff4d5c;
   --hero-bg-1: linear-gradient(135deg,#4d85ff 0%,#ffb56b 60%);
-  --hero-bg-2: linear-gradient(135deg,#e8463b 0%,#f69889 100%);
+  --hero-bg-2: linear-gradient(135deg,#fc8263 0%,#f69889 100%);
   --muted-white: rgba(255,255,255,0.95);
   --black-surface: rgba(0,0,0,0.6);
   --border-dark: rgba(0,0,0,0.6);

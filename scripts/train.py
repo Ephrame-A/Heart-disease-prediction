@@ -50,16 +50,25 @@ def build_pipeline(age_feature, binary_features):
     return calibrated
 
 
-def main():
-    print('Loading data from', DATA_PATH)
-    df = load_data(DATA_PATH)
+def train_rows(path, start_row: int, end_row: int):
+    """Train on rows [start_row, end_row) (0-based indexing).
+    Returns (pipeline, metrics_dict).
+    """
+    print('Loading data from', path)
+    df = load_data(path)
 
     # Ensure target exists
     if 'Heart_Risk' not in df.columns:
         raise RuntimeError('Target column "Heart_Risk" not found in CSV')
 
-    # Use first 10,000 rows for training
-    train_df = df.head(10000).copy()
+    # clip indices
+    n = len(df)
+    start = max(0, int(start_row))
+    end = min(n, int(end_row))
+    if start >= end:
+        raise RuntimeError(f'invalid slice start={start} end={end} for data length {n}')
+
+    train_df = df.iloc[start:end].copy()
     train_df = train_df.dropna(subset=['Heart_Risk'])
 
     X = train_df.drop(columns=['Heart_Risk'])
@@ -86,13 +95,20 @@ def main():
     probs = pipeline.predict_proba(X_val)[:, 1]
     preds = (probs >= 0.5).astype(int)
 
-    ll = log_loss(y_val, probs)
-    brier = brier_score_loss(y_val, probs)
-    auc = roc_auc_score(y_val, probs)
-    acc = accuracy_score(y_val, preds)
+    ll = float(log_loss(y_val, probs))
+    brier = float(brier_score_loss(y_val, probs))
+    auc = float(roc_auc_score(y_val, probs))
+    acc = float(accuracy_score(y_val, preds))
 
-    print(f'Validation log_loss: {ll:.4f}, brier: {brier:.4f}, auc: {auc:.4f}, acc: {acc:.4f}')
+    metrics = {'log_loss': ll, 'brier': brier, 'auc': auc, 'acc': acc, 'trained_rows': int(len(X_train))}
 
+    return pipeline, metrics
+
+
+def main():
+    # default: first 10k rows (0..10000)
+    pipeline, metrics = train_rows(DATA_PATH, 0, 10000)
+    print('Validation metrics:', metrics)
     os.makedirs(os.path.dirname(MODEL_OUT), exist_ok=True)
     dump(pipeline, MODEL_OUT)
     print('Saved calibrated classifier pipeline to', MODEL_OUT)

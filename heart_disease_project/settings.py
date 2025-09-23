@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+from celery.schedules import crontab
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -67,3 +68,30 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Celery settings (Redis broker)
+CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'redis://redis:6379/0')
+CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://redis:6379/0')
+
+# Celery beat schedule can be configured here or in celery.py
+# Example (disabled by default):
+# from celery.schedules import crontab
+# CELERY_BEAT_SCHEDULE = {
+#     'retrain-daily': {
+#         'task': 'predictor.tasks.retrain_incremental',
+#         'schedule': crontab(hour=3, minute=0),
+#         'args': (10000,)
+#     }
+# }
+
+# Celery timezone
+CELERY_TIMEZONE = os.environ.get('CELERY_TIMEZONE', 'UTC')
+
+# Schedule the incremental retraining daily at 03:00 UTC
+CELERY_BEAT_SCHEDULE = {
+    'retrain-daily': {
+        'task': 'predictor.tasks.retrain_incremental',
+        'schedule': crontab(hour=3, minute=0),
+        'args': (10000,)
+    }
+}
