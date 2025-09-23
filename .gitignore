@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.Python
+
+# Virtualenv
+.venv/
+venv/
+env/
+
+# VSCode
+.vscode/
+
+# Django
+db.sqlite3
+*.log
+*.pot
+*.pyc
+local_settings.py
+
+# Environment
+.env
+
+# Data and models (large files)
+data/raw/
+models/*.joblib
+
+# OS files
+.DS_Store
+Thumbs.db
