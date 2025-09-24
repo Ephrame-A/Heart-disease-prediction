@@ -2,11 +2,14 @@
 __pycache__/
 *.pyc
 .Python
+*.py[cod]
+*$py.class
 
 # Virtualenv
 .venv/
 venv/
 env/
+ENV/
 
 # VSCode
 .vscode/
@@ -17,14 +20,30 @@ db.sqlite3
 *.pot
 *.pyc
 local_settings.py
+staticfiles/
+media/
 
 # Environment
 .env
+.env.local
+.env.production
 
 # Data and models (large files)
 data/raw/
 models/*.joblib
+models/archive/
+celerybeat-schedule
 
 # OS files
 .DS_Store
 Thumbs.db
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# Temporary files
+*.tmp
+*.bak
+cookiejar.txt

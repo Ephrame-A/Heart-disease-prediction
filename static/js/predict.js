@@ -1,3 +1,4 @@
+
 document.addEventListener('DOMContentLoaded', function(){
   const form = document.getElementById('predict-form')
   const ynBtns = document.querySelectorAll('.yn-btn')
@@ -7,12 +8,15 @@ document.addEventListener('DOMContentLoaded', function(){
 
   const fieldValues = {}
 
+  // list of binary fields (kept in sync with the template)
+  const binary = ['Chest_Pain','Shortness_of_Breath','Fatigue','Palpitations','Dizziness','Swelling','Pain_Arms_Jaw_Back','Cold_Sweats_Nausea','High_BP','High_Cholesterol','Diabetes','Smoking','Obesity','Sedentary_Lifestyle','Family_History','Chronic_Stress','Gender']
+  // Set default value 0 ('No') for all binary fields
+  binary.forEach(k => { fieldValues[k] = 0 })
   ynBtns.forEach(b => {
     b.addEventListener('click', () => {
       const field = b.dataset.field
       const value = b.dataset.value
-      fieldValues[field] = value
-      // toggle active state
+      fieldValues[field] = Number(value)
       document.querySelectorAll(`button[data-field="${field}"]`).forEach(btn=>btn.classList.add('inactive'))
       b.classList.remove('inactive')
     })
@@ -23,12 +27,17 @@ document.addEventListener('DOMContentLoaded', function(){
     const age = document.getElementById('Age').value
     fieldValues['Age'] = age
 
-    // ensure all fields present - default 0
-    const payload = new URLSearchParams()
-    // binary fields: list from dataset except Age
-    const binary = ['Chest_Pain','Shortness_of_Breath','Fatigue','Palpitations','Dizziness','Swelling','Pain_Arms_Jaw_Back','Cold_Sweats_Nausea','High_BP','High_Cholesterol','Diabetes','Smoking','Obesity','Sedentary_Lifestyle','Family_History','Chronic_Stress','Gender']
-    binary.forEach(k => payload.append(k, fieldValues[k] ? fieldValues[k] : 0))
-    payload.append('Age', fieldValues['Age'])
+    if (!age) {
+      alert('Please enter your age before requesting a prediction.')
+      return
+    }
+
+
+  const payload = new URLSearchParams()
+  binary.forEach(k => payload.append(k, String(fieldValues[k])))
+  payload.append('Age', String(fieldValues['Age']))
+
+  console.log('Predict payload:', Object.fromEntries(payload.entries()))
 
     // get CSRF token from the hidden input rendered by {% csrf_token %} (fallback to cookie)
     function getCookie(name) {

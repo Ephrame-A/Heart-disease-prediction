@@ -1,4 +1,4 @@
-version: '3.8'
+
 services:
   redis:
     image: redis:7
@@ -7,7 +7,7 @@ services:
 
   web:
     build: .
-    command: gunicorn heart_disease_project.wsgi:application --bind 0.0.0.0:8000
+    command: gunicorn heart_disease_project.wsgi:application --bind 0.0.0.0:8000 --timeout 300
     volumes:
       - .:/app
     ports:
@@ -17,6 +17,7 @@ services:
     environment:
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - DJANGO_DEBUG=False
 
   worker:
     build: .
@@ -28,6 +29,7 @@ services:
     environment:
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - DJANGO_DEBUG=False
 
   beat:
     build: .
@@ -39,3 +41,4 @@ services:
     environment:
       - CELERY_BROKER_URL=redis://redis:6379/0
       - CELERY_RESULT_BACKEND=redis://redis:6379/0
+      - DJANGO_DEBUG=False

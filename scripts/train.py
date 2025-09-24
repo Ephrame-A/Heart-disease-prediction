@@ -10,8 +10,11 @@ from sklearn.metrics import log_loss, brier_score_loss, roc_auc_score, accuracy_
 from sklearn.calibration import CalibratedClassifierCV
 from joblib import dump
 
-DATA_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'raw', 'heart_disease_risk_dataset_earlymed.csv')
-MODEL_OUT = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models', 'model_pipeline.joblib')
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = str(PROJECT_ROOT / 'data' / 'raw' / 'heart_disease_risk_dataset_earlymed.csv')
+MODEL_OUT = str(PROJECT_ROOT / 'models' / 'model_pipeline.joblib')
 
 
 def load_data(path):

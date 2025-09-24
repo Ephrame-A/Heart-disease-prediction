@@ -1,4 +1,1 @@
-{
-  "last_row": 10000,
-  "history": []
-}
+{"last_row": 10000, "last_accepted": {"metrics": {"log_loss": 0.029968732022184464, "brier": 0.007861606853351305, "auc": 0.9994079736877194, "acc": 0.9913333333333333, "trained_rows": 8500}, "model": "model_pipeline.joblib", "ts": "20250924T113248Z"}, "history": [{"start": 0, "end": 10000, "metrics": {"log_loss": 0.029968732022184464, "brier": 0.007861606853351305, "auc": 0.9994079736877194, "acc": 0.9913333333333333, "trained_rows": 8500}, "accepted": true, "reason": "no previous model", "model": "model_pipeline.joblib"}]}
