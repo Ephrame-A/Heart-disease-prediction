@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Heart Disease Predictor{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/predict.css' %}">
+    <link rel="stylesheet" href="{% static 'css/hero.css' %}">
+</head>
+<body>
+    <nav>
+        <a href="{% url 'predict' %}" id="predict-link" style="display: none;">Predict</a>
+        <a href="#" id="logout" style="display: none;">Logout</a>
+        <a href="{% url 'login' %}" id="login-link">Login</a>
+        <a href="{% url 'signup' %}" id="signup-link">Signup</a>
+    </nav>
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        // Check authentication status and update navigation
+        async function updateNavigation() {
+            const token = localStorage.getItem('access_token');
+            const predictLink = document.getElementById('predict-link');
+            const logoutLink = document.getElementById('logout');
+            const loginLink = document.getElementById('login-link');
+            const signupLink = document.getElementById('signup-link');
+
+            if (token) {
+                // Test if token is still valid by making a quick API call
+                try {
+                    const testRes = await fetch('/api/profile/', {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (testRes.status === 401) {
+                        // Token expired, try to refresh
+                        const refreshToken = localStorage.getItem('refresh_token');
+                        if (refreshToken) {
+                            const refreshRes = await fetch('/api/token/refresh/', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ refresh: refreshToken })
+                            });
+                            if (refreshRes.ok) {
+                                const refreshData = await refreshRes.json();
+                                localStorage.setItem('access_token', refreshData.access);
+                            } else {
+                                // Refresh failed, clear tokens
+                                localStorage.removeItem('access_token');
+                                localStorage.removeItem('refresh_token');
+                                window.location.href = '/';
+                                return;
+                            }
+                        } else {
+                            localStorage.removeItem('access_token');
+                            localStorage.removeItem('refresh_token');
+                            window.location.href = '/';
+                            return;
+                        }
+                    }
+                    // Token is valid
+                    predictLink.style.display = 'inline';
+                    logoutLink.style.display = 'inline';
+                    loginLink.style.display = 'none';
+                    signupLink.style.display = 'none';
+                } catch (error) {
+                    console.error('Auth check error:', error);
+                    // On error, assume not authenticated
+                    localStorage.removeItem('access_token');
+                    localStorage.removeItem('refresh_token');
+                    predictLink.style.display = 'none';
+                    logoutLink.style.display = 'none';
+                    loginLink.style.display = 'inline';
+                    signupLink.style.display = 'inline';
+                }
+            } else {
+                // No token
+                predictLink.style.display = 'none';
+                logoutLink.style.display = 'none';
+                loginLink.style.display = 'inline';
+                signupLink.style.display = 'inline';
+            }
+        }
+
+        // Logout function
+        document.getElementById('logout').addEventListener('click', function(e) {
+            e.preventDefault();
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            updateNavigation();
+            window.location.href = '/';
+        });
+
+        // Update navigation on page load
+        document.addEventListener('DOMContentLoaded', updateNavigation);
+    </script>
+</body>
+</html>

@@ -5,19 +5,38 @@ from joblib import load
 import os
 import pandas as pd
 from django.views.decorators.csrf import csrf_exempt
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework_simplejwt.views import TokenObtainPairView
+from .serializers import RegisterSerializer, UserSerializer, MyTokenObtainPairSerializer
+from django.contrib.auth.decorators import login_required
+
+MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models', 'model_pipeline.joblib')
 
 MODEL_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'models', 'model_pipeline.joblib')
 
 
 def index(request):
-    return render(request, 'predictor/index.html', {})
+    return render(request, 'base.html', {})
 
 
 def predict(request):
     return render(request, 'predictor/predict.html', {})
 
 
+def login_view(request):
+    return render(request, 'predictor/login.html', {})
+
+
+def signup_view(request):
+    return render(request, 'predictor/signup.html', {})
+
+
 @csrf_exempt
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
 def api_predict(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'POST required'}, status=400)
@@ -45,4 +64,23 @@ def api_predict(request):
     else:
         label = 'Low Risk'
     return JsonResponse({'probability': prob, 'label': label})
+
+
+class MyTokenObtainPairView(TokenObtainPairView):
+    serializer_class = MyTokenObtainPairSerializer
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def register_user(request):
+    serializer = RegisterSerializer(data=request.data)
+    if serializer.is_valid():
+        user = serializer.save()
+        return Response({'message': 'User registered successfully', 'user': UserSerializer(user).data}, status=status.HTTP_201_CREATED)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_user_profile(request):
+    serializer = UserSerializer(request.user)
+    return Response(serializer.data)
 

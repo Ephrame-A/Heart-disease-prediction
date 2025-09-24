@@ -1,5 +1,57 @@
-
 document.addEventListener('DOMContentLoaded', function(){
+  // Check authentication on page load
+  const token = localStorage.getItem('access_token');
+  if (!token) {
+    // Silently redirect to login page
+    window.location.href = '/login/';
+    return;
+  }
+
+  // Validate token by making a test request
+  fetch('/api/profile/', {
+    headers: { 'Authorization': `Bearer ${token}` }
+  }).then(response => {
+    if (response.status === 401) {
+      // Token invalid, try refresh
+      const refreshToken = localStorage.getItem('refresh_token');
+      if (refreshToken) {
+        return fetch('/api/token/refresh/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh: refreshToken })
+        }).then(refreshResponse => {
+          if (refreshResponse.ok) {
+            return refreshResponse.json().then(data => {
+              localStorage.setItem('access_token', data.access);
+              return true;
+            });
+          } else {
+            throw new Error('Refresh failed');
+          }
+        });
+      } else {
+        throw new Error('No refresh token');
+      }
+    }
+    return response.ok;
+  }).catch(error => {
+    console.error('Auth validation error:', error);
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    // Silently redirect to login page
+    window.location.href = '/login/';
+    return;
+  }).then(isValid => {
+    if (isValid !== true) {
+      return; // Already redirected
+    }
+
+    // Continue with form setup only if authenticated
+    setupPredictionForm();
+  });
+});
+
+function setupPredictionForm() {
   const form = document.getElementById('predict-form')
   const ynBtns = document.querySelectorAll('.yn-btn')
   const result = document.getElementById('result')
@@ -32,32 +84,68 @@ document.addEventListener('DOMContentLoaded', function(){
       return
     }
 
+    const payload = new URLSearchParams()
+    binary.forEach(k => payload.append(k, String(fieldValues[k])))
+    payload.append('Age', String(fieldValues['Age']))
 
-  const payload = new URLSearchParams()
-  binary.forEach(k => payload.append(k, String(fieldValues[k])))
-  payload.append('Age', String(fieldValues['Age']))
-
-  console.log('Predict payload:', Object.fromEntries(payload.entries()))
-
-    // get CSRF token from the hidden input rendered by {% csrf_token %} (fallback to cookie)
-    function getCookie(name) {
-      const v = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)')
-      return v ? v.pop() : ''
-    }
-    const csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]')
-    const csrftoken = csrfInput ? csrfInput.value : getCookie('csrftoken')
+    console.log('Predict payload:', Object.fromEntries(payload.entries()))
 
     try {
-      const res = await fetch('/api/predict/', {
-        method: 'POST',
-        body: payload,
-        credentials: 'same-origin',
-        headers: {
-          'X-CSRFToken': csrftoken,
-          'Accept': 'application/json',
-          'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+      let token = localStorage.getItem('access_token');
+      if (!token) {
+        // Silently redirect to login
+        window.location.href = '/login/';
+        return;
+      }
+
+      const makeRequest = async (authToken) => {
+        return await fetch('/api/predict/', {
+          method: 'POST',
+          body: payload,
+          headers: {
+            'Authorization': `Bearer ${authToken}`,
+            'Accept': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+          }
+        });
+      };
+
+      let res = await makeRequest(token);
+
+      // If token is expired, try to refresh it
+      if (res.status === 401) {
+        const refreshToken = localStorage.getItem('refresh_token');
+        if (refreshToken) {
+          try {
+            const refreshRes = await fetch('/api/token/refresh/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ refresh: refreshToken })
+            });
+            if (refreshRes.ok) {
+              const refreshData = await refreshRes.json();
+              localStorage.setItem('access_token', refreshData.access);
+              token = refreshData.access;
+              res = await makeRequest(token);
+            } else {
+              // Refresh failed, redirect to login
+              localStorage.removeItem('access_token');
+              localStorage.removeItem('refresh_token');
+              window.location.href = '/login/';
+              return;
+            }
+          } catch (error) {
+            console.error('Token refresh error:', error);
+            localStorage.removeItem('access_token');
+            localStorage.removeItem('refresh_token');
+            window.location.href = '/login/';
+            return;
+          }
+        } else {
+          window.location.href = '/login/';
+          return;
         }
-      })
+      }
 
       if (!res.ok) {
         const text = await res.text()
@@ -85,4 +173,4 @@ document.addEventListener('DOMContentLoaded', function(){
       alert('Network error while requesting prediction')
     }
   })
-})
+}

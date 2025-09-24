@@ -1,18 +1,14 @@
+{% extends 'base.html' %}
+
 {% load static %}
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Get Prediction</title>
-    <link rel="stylesheet" href="{% static 'css/hero.css' %}">
-    <link rel="stylesheet" href="{% static 'css/predict.css' %}">
-  </head>
-  <body>
-    <main class="form-wrap">
-      <h2>Get Your Risk Prediction</h2>
-      <form id="predict-form" method="post">
-        {% csrf_token %}
+
+{% block title %}Get Prediction{% endblock %}
+
+{% block content %}
+<div class="form-wrap">
+  <h2>Get Your Risk Prediction</h2>
+  <form id="predict-form" method="post">
+    {% csrf_token %}
         <div class="grid">
           <div class="field">
             <label><img src="{% static 'images/chest.png' %}" alt="Chest pain icon" class="icon"/>Chest Pain</label>
@@ -168,5 +164,4 @@
     </main>
 
     <script src="{% static 'js/predict.js' %}"></script>
-  </body>
-</html>
+{% endblock %}
