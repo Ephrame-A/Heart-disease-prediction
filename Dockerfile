@@ -12,6 +12,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . /app/
 
+RUN chmod +x entrypoint.sh
+
 RUN python manage.py collectstatic --noinput || true
 
+ENTRYPOINT ["./entrypoint.sh"]
 CMD ["gunicorn", "heart_disease_project.wsgi:application", "--bind", "0.0.0.0:8000"]

@@ -36,10 +36,8 @@ row3['Age']=60
 
 print('Model type:', type(model))
 try:
-    est = model.estimator
+    est = model.named_steps['classifier']
     print('Inner estimator type:', type(est))
-    if hasattr(est, 'named_steps'):
-        print('Pipeline steps:', est.named_steps.keys())
 except Exception as e:
     print('No inner estimator introspection:', e)
 

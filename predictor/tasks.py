@@ -23,18 +23,19 @@ def write_meta(m):
 
 @shared_task(bind=True)
 def retrain_incremental(self, rows_per_run=10000):
-    """Simulate daily retraining on new incoming patient data by processing the next segment of the dataset.
+    """Simulate daily incremental learning on new incoming patient data.
 
-    This task assumes the dataset represents a continuous stream of patient records.
-    It retrains the model on the next `rows_per_run` rows (default 10,000), treating them as new daily data.
-    Only accepts the new model if its AUC is improved or equal; otherwise, archives it.
+    Loads the existing model and updates it incrementally using partial_fit on the next segment of the dataset.
+    Assumes the dataset represents a continuous stream of patient records.
+    Accepts the update only if AUC improves or equals the previous; otherwise, discards it.
     Updates metadata to track progress and history.
     """
     meta = read_meta()
     start = int(meta.get('last_row', 0))
     end = start + int(rows_per_run)
     data_path = str(BASE_DIR / 'data' / 'raw' / 'heart_disease_risk_dataset_earlymed.csv')
-    pipeline, metrics = train_module.train_rows(data_path, start, end)
+    existing_model = MODEL_OUT if MODEL_OUT.exists() else None
+    pipeline, metrics = train_module.train_rows(data_path, start, end, existing_model)
     MODEL_OUT.parent.mkdir(parents=True, exist_ok=True)
     MODEL_ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
     ts = datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')

@@ -43,10 +43,11 @@ docker compose exec web python manage.py shell
 
 ## Retraining Details
 
-- **Daily Simulation**: Retraining runs every 50 minutes (for testing; configurable in `settings.py`). It processes the next 10,000 rows from the dataset as "new patient data," retraining the model incrementally.
-- **Model Acceptance**: Only models with improved or equal AUC (Area Under Curve) are accepted; worse models are archived.
+- **Incremental Learning**: The model updates incrementally using `partial_fit` on new data segments (e.g., next 10,000 rows as "new patient data"). It doesn't retrain from scratch— it builds on the existing model for efficiency.
+- **Daily Simulation**: Retraining runs every 50 minutes (for testing; configurable in `settings.py`). It processes the next 10,000 rows as new data, updating the model in place.
+- **Model Acceptance**: Only updates are accepted if the AUC improves or stays the same; worse updates are discarded.
 - **Tracking**: Uses `models/training_meta.json` to track progress and history.
-- **Artifacts**: Active model saved to `models/model_pipeline.joblib`; rejected models archived in `models/archive/`.
+- **Artifacts**: Active model saved to `models/model_pipeline.joblib`; failed updates are not saved.
 
 ## Notes
 

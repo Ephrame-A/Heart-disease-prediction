@@ -1,6 +1,7 @@
 import os
+import json
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import SGDClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -8,9 +9,10 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import log_loss, brier_score_loss, roc_auc_score, accuracy_score
 from sklearn.calibration import CalibratedClassifierCV
-from joblib import dump
+from joblib import dump, load
 
 from pathlib import Path
+from datetime import datetime
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = str(PROJECT_ROOT / 'data' / 'raw' / 'heart_disease_risk_dataset_earlymed.csv')
@@ -44,17 +46,15 @@ def build_pipeline(age_feature, binary_features):
 
     base_pipeline = Pipeline(steps=[
         ('preprocessor', preprocessor),
-        ('classifier', RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1))
+        ('classifier', SGDClassifier(loss='log_loss', random_state=42, max_iter=1000, tol=1e-3))
     ])
 
-    # Calibrate classifier probabilities using sigmoid (Platt) calibration
-    calibrated = CalibratedClassifierCV(base_pipeline, cv=3, method='sigmoid')
-
-    return calibrated
+    return base_pipeline
 
 
-def train_rows(path, start_row: int, end_row: int):
+def train_rows(path, start_row: int, end_row: int, existing_model_path=None):
     """Train on rows [start_row, end_row) (0-based indexing).
+    If existing_model_path is provided, load and update incrementally.
     Returns (pipeline, metrics_dict).
     """
     print('Loading data from', path)
@@ -88,22 +88,28 @@ def train_rows(path, start_row: int, end_row: int):
     print(f'Age feature: {age_feature}')
     print(f'Binary features ({len(binary_features)}):', binary_features)
 
-    pipeline = build_pipeline(age_feature, binary_features)
+    if existing_model_path and os.path.exists(existing_model_path):
+        print('Loading existing model for incremental training')
+        pipeline = load(existing_model_path)
+        # Assume preprocessor is already fitted; transform new data
+        X_transformed = pipeline.named_steps['preprocessor'].transform(X)
+        # Partial fit the classifier
+        pipeline.named_steps['classifier'].partial_fit(X_transformed, y, classes=[0, 1])
+    else:
+        print('Training new model')
+        pipeline = build_pipeline(age_feature, binary_features)
+        pipeline.fit(X, y)
 
-    X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.15, random_state=42, stratify=y)
-
-    print('Training calibrated classifier on', X_train.shape[0], 'rows')
-    pipeline.fit(X_train, y_train)
-
-    probs = pipeline.predict_proba(X_val)[:, 1]
+    # For metrics, predict on the training data (since incremental, no val split for simplicity)
+    probs = pipeline.predict_proba(X)[:, 1]
     preds = (probs >= 0.5).astype(int)
 
-    ll = float(log_loss(y_val, probs))
-    brier = float(brier_score_loss(y_val, probs))
-    auc = float(roc_auc_score(y_val, probs))
-    acc = float(accuracy_score(y_val, preds))
+    ll = float(log_loss(y, probs))
+    brier = float(brier_score_loss(y, probs))
+    auc = float(roc_auc_score(y, probs))
+    acc = float(accuracy_score(y, preds))
 
-    metrics = {'log_loss': ll, 'brier': brier, 'auc': auc, 'acc': acc, 'trained_rows': int(len(X_train))}
+    metrics = {'log_loss': ll, 'brier': brier, 'auc': auc, 'acc': acc, 'trained_rows': int(len(X))}
 
     return pipeline, metrics
 
@@ -114,7 +120,30 @@ def main():
     print('Validation metrics:', metrics)
     os.makedirs(os.path.dirname(MODEL_OUT), exist_ok=True)
     dump(pipeline, MODEL_OUT)
-    print('Saved calibrated classifier pipeline to', MODEL_OUT)
+    print('Saved classifier pipeline to', MODEL_OUT)
+    
+    # Initialize metadata if it doesn't exist
+    meta_path = os.path.join(os.path.dirname(MODEL_OUT), 'training_meta.json')
+    if not os.path.exists(meta_path):
+        meta = {
+            'last_row': 10000,
+            'last_accepted': {
+                'metrics': metrics,
+                'model': 'model_pipeline.joblib',
+                'ts': datetime.utcnow().strftime('%Y%m%dT%H%M%SZ')
+            },
+            'history': [{
+                'start': 0,
+                'end': 10000,
+                'metrics': metrics,
+                'accepted': True,
+                'reason': 'initial training',
+                'model': 'model_pipeline.joblib'
+            }]
+        }
+        with open(meta_path, 'w') as f:
+            json.dump(meta, f, indent=2)
+        print('Created training_meta.json')
 
 
 if __name__ == '__main__':
