@@ -1,56 +1,192 @@
-# Heart Disease Predictor
+# HeartCare AI - Heart Disease Risk Assessment Platform
 
-Minimal Django project to build a heart disease prediction model with automated daily retraining.
+A modern Django web application that provides intelligent heart disease risk assessment using machine learning. The platform features a user-friendly multi-step interface, secure JWT authentication, and comprehensive risk analysis based on symptoms, medical history, and lifestyle factors.
 
-## Overview
+## 🚀 Features
 
-This app predicts heart disease risk based on patient features. It includes a web interface for predictions and automated retraining to keep the model updated with new patient data.
+- **Interactive Risk Assessment**: Multi-step form with visual progress tracking
+- **Smart Prediction Engine**: Machine learning model trained on comprehensive health data
+- **User Authentication**: Secure JWT-based login and registration system
+- **Modern UI/UX**: Responsive design with smooth animations and intuitive interface
+- **Real-time Results**: Instant risk assessment with detailed probability scores
+- **Mobile-Friendly**: Fully responsive design for all devices
 
-The retraining simulates processing new incoming patient records daily by segmenting the dataset into 10,000-row chunks, assuming each chunk represents a day's worth of new data. This avoids the need for live data streams or APIs, using the static dataset as a proxy for continuous data inflow.
+## 🔬 How It Works
 
-## Quick Start (Local Development)
+The application analyzes 17+ health indicators including:
+- **Symptoms**: Chest pain, shortness of breath, fatigue, palpitations, dizziness
+- **Medical History**: Blood pressure, cholesterol levels, diabetes
+- **Lifestyle Factors**: Smoking, obesity, physical activity, stress levels
+- **Demographics**: Age, gender, family history
 
-1. Create a virtualenv and activate it.
-2. Install dependencies: `pip install -r requirements.txt`.
-3. Run migrations: `python manage.py migrate`.
-4. Train initial model: `python scripts/train.py` (trains on first 10,000 rows).
-5. Start server: `python manage.py runserver`.
+The trained SGDClassifier model provides probability scores categorized as:
+- **Low Risk**: < 40% probability
+- **Medium Risk**: 40-75% probability  
+- **High Risk**: ≥ 75% probability
 
-## Docker + Celery (Recommended for Automated Retraining)
+## 🛠️ Installation & Setup
 
-This project includes Docker Compose to run Redis (broker), the Django web app, a Celery worker, and Celery Beat for scheduling daily retraining.
+### Prerequisites
+- Python 3.12+
+- pip (Python package manager)
+- Git
 
-Build and start services:
+### Quick Start (Local Development)
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/Ephrame-A/Heart-disease-prediction.git
+   cd Heart-disease-prediction
+   ```
+
+2. **Create virtual environment**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Setup database**
+   ```bash
+   python manage.py migrate
+   ```
+
+5. **Download and prepare dataset**
+   ```bash
+   python scripts/download_dataset.py
+   ```
+
+6. **Train initial model**
+   ```bash
+   python scripts/train.py
+   ```
+
+7. **Start development server**
+   ```bash
+   python manage.py runserver
+   ```
+
+8. **Access the application**
+   - Open your browser and go to `http://127.0.0.1:8000`
+   - Register a new account or login
+   - Navigate to the prediction page to assess heart disease risk
+
+## 🐳 Docker Deployment (Production)
+
+For production deployment with automated model retraining capabilities:
+
+### Build and Deploy
 
 ```bash
-docker compose up --build
-```
+# Build and start all services
+docker compose up --build -d
 
-Run migrations and create a superuser (in a separate shell):
-
-```bash
+# Run database migrations
 docker compose exec web python manage.py migrate
+
+# Create admin user (optional)
 docker compose exec web python manage.py createsuperuser
+
+# Collect static files
+docker compose exec web python manage.py collectstatic --noinput
 ```
 
-Trigger retraining manually:
+### Services Included
+- **Web Application**: Django app with Gunicorn server
+- **Redis**: Message broker for background tasks
+- **Celery Worker**: Handles background model retraining
+- **Celery Beat**: Scheduler for automated daily retraining
 
+### Manual Model Retraining
 ```bash
 docker compose exec web python manage.py shell
 >>> from predictor.tasks import retrain_incremental
 >>> retrain_incremental.delay(10000)
 ```
 
-## Retraining Details
+## 🧠 Machine Learning Model
 
-- **Incremental Learning**: The model updates incrementally using `partial_fit` on new data segments (e.g., next 10,000 rows as "new patient data"). It doesn't retrain from scratch— it builds on the existing model for efficiency.
-- **Daily Simulation**: Retraining runs every 50 minutes (for testing; configurable in `settings.py`). It processes the next 10,000 rows as new data, updating the model in place.
-- **Model Acceptance**: Only updates are accepted if the AUC improves or stays the same; worse updates are discarded.
-- **Tracking**: Uses `models/training_meta.json` to track progress and history.
-- **Artifacts**: Active model saved to `models/model_pipeline.joblib`; failed updates are not saved.
+### Model Architecture
+- **Algorithm**: Stochastic Gradient Descent (SGD) Classifier
+- **Features**: 17 binary health indicators + age (18 total features)
+- **Training**: Incremental learning with `partial_fit` for continuous improvement
+- **Performance**: High accuracy with AUC-based model validation
 
-## Notes
+### Model Retraining (Advanced)
+- **Incremental Learning**: Updates model with new data without full retraining
+- **Automated Schedule**: Daily retraining at 3:00 AM UTC (configurable)
+- **Quality Control**: Only accepts model updates that maintain or improve AUC scores
+- **Versioning**: Automatic backup of previous models in `models/archive/`
+- **Metadata Tracking**: Training history stored in `models/training_meta.json`
 
-- For production, consider Postgres instead of SQLite and cloud storage (e.g., S3) for model artifacts.
-- The dataset is static, but retraining treats segments as new daily data to demonstrate incremental learning.
+## 📁 Project Structure
+
+```
+Heart-disease-prediction/
+├── heart_disease_project/     # Django project settings
+├── predictor/                 # Main application
+│   ├── views.py              # API endpoints and page views
+│   ├── models.py             # Database models
+│   ├── serializers.py        # API serializers
+│   └── tasks.py              # Background tasks
+├── templates/                 # HTML templates
+│   ├── base.html             # Base template
+│   ├── index.html            # Homepage
+│   └── predictor/            # App-specific templates
+├── static/                    # CSS, JS, images
+├── models/                    # ML model artifacts
+├── scripts/                   # Utility scripts
+└── requirements.txt          # Python dependencies
+```
+
+## 🔧 API Endpoints
+
+- `POST /api/register/` - User registration
+- `POST /api/token/` - JWT token authentication
+- `POST /api/token/refresh/` - Refresh JWT token
+- `GET /api/profile/` - User profile information
+- `POST /api/predict/` - Heart disease risk prediction
+
+## 🚀 Technology Stack
+
+- **Backend**: Django 5.2.6, Django REST Framework
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript
+- **Database**: SQLite (development), PostgreSQL (production ready)
+- **ML**: scikit-learn, pandas, joblib
+- **Authentication**: JWT (JSON Web Tokens)
+- **Task Queue**: Celery with Redis
+- **Deployment**: Docker, Docker Compose, Gunicorn
+- **Styling**: Custom CSS with Font Awesome icons
+
+## 📊 Dataset Information
+
+The model is trained on a comprehensive heart disease dataset including:
+- **Size**: 100,000+ patient records
+- **Features**: Symptoms, medical history, lifestyle factors, demographics
+- **Source**: Kaggle heart disease datasets
+- **Format**: CSV with binary features and continuous age variable
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## ⚠️ Disclaimer
+
+This application is for educational and demonstration purposes only. It should not be used as a substitute for professional medical advice, diagnosis, or treatment. Always consult with qualified healthcare providers for medical concerns.
+
+## 📞 Support
+
+For support or questions, please open an issue on GitHub or contact the development team.
 

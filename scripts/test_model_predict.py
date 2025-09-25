@@ -2,7 +2,7 @@ import os
 import pandas as pd
 from joblib import load
 
-proj = r'C:/Users/DELL/Desktop/js-tutor/reactJob/heart-disease-predictor'
+proj = r'/workspaces/Heart-disease-prediction'
 model_path = os.path.join(proj, 'models', 'model_pipeline.joblib')
 print('Loading model from', model_path)
 model = load(model_path)

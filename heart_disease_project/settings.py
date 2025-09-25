@@ -94,7 +94,7 @@ CELERY_TIMEZONE = os.environ.get('CELERY_TIMEZONE', 'UTC')
 CELERY_BEAT_SCHEDULE = {
     'retrain-daily': {
         'task': 'predictor.tasks.retrain_incremental',
-        'schedule': crontab(hour=3, minute=0),
+        'schedule': crontab(hour=3, minute=0), #crontab(minute='*/10'),
         'args': (10000,)
     }
 }
@@ -103,6 +103,7 @@ CELERY_BEAT_SCHEDULE = {
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
         'rest_framework.permissions.IsAuthenticated',

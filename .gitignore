@@ -32,6 +32,7 @@ media/
 data/raw/
 models/*.joblib
 models/archive/
+models/training_meta.json
 celerybeat-schedule
 
 # OS files
