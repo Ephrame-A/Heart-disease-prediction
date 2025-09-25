@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}HeartCare AI - Advanced Heart Disease Prediction{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span>AI-Powered Health Assessment</span>
+            </div>
+            
+            <h1 class="hero-title">
+                Predict Heart Disease Risk with
+                <span class="gradient-text">Advanced AI</span>
+            </h1>
+            
+            <p class="hero-description">
+                Get instant, accurate heart disease risk assessment using state-of-the-art machine learning. 
+                Take control of your heart health with our comprehensive prediction system.
+            </p>
+            
+            <div class="hero-actions">
+                <a href="{% url 'predict' %}" class="btn btn-primary btn-large">
+                    <i class="fas fa-chart-line"></i>
+                    Start Prediction
+                </a>
+                <a href="#how-it-works" class="btn btn-outline btn-large">
+                    <i class="fas fa-play-circle"></i>
+                    Learn How
+                </a>
+            </div>
+            
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="stat-number">99%</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">Predictions</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Available</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hero-visual">
+            <div class="heart-animation">
+                <div class="heart-pulse">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <div class="pulse-ring pulse-ring-1"></div>
+                <div class="pulse-ring pulse-ring-2"></div>
+                <div class="pulse-ring pulse-ring-3"></div>
+            </div>
+            
+            <div class="floating-cards">
+                <div class="floating-card card-1">
+                    <i class="fas fa-user-md"></i>
+                    <span>Medical Grade</span>
+                </div>
+                <div class="floating-card card-2">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Powered</span>
+                </div>
+                <div class="floating-card card-3">
+                    <i class="fas fa-lock"></i>
+                    <span>Secure & Private</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="how-it-works" class="features-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">How Our AI Prediction Works</h2>
+            <p class="section-description">
+                Our advanced machine learning model analyzes multiple health factors to provide accurate risk assessment
+            </p>
+        </div>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-clipboard-list"></i>
+                </div>
+                <h3 class="feature-title">Health Assessment</h3>
+                <p class="feature-description">
+                    Complete a comprehensive questionnaire covering symptoms, medical history, and lifestyle factors.
+                </p>
+                <div class="feature-number">1</div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-microchip"></i>
+                </div>
+                <h3 class="feature-title">AI Analysis</h3>
+                <p class="feature-description">
+                    Our trained machine learning model processes your data using advanced algorithms and medical research.
+                </p>
+                <div class="feature-number">2</div>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-pie"></i>
+                </div>
+                <h3 class="feature-title">Risk Report</h3>
+                <p class="feature-description">
+                    Receive detailed risk assessment with personalized recommendations and next steps for your health.
+                </p>
+                <div class="feature-number">3</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Health Factors Section -->
+<section class="factors-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Health Factors We Analyze</h2>
+            <p class="section-description">
+                Our AI model considers 17+ critical health indicators for comprehensive assessment
+            </p>
+        </div>
+        
+        <div class="factors-grid">
+            <div class="factor-item">
+                <img src="{% static 'images/chest.png' %}" alt="Chest Pain" class="factor-icon">
+                <span>Chest Pain</span>
+            </div>
+            <div class="factor-item">
+                <img src="{% static 'images/breath.png' %}" alt="Shortness of Breath" class="factor-icon">
+                <span>Shortness of Breath</span>
+            </div>
+            <div class="factor-item">
+                <img src="{% static 'images/highbp.png' %}" alt="Blood Pressure" class="factor-icon">
+                <span>Blood Pressure</span>
+            </div>
+            <div class="factor-item">
+                <img src="{% static 'images/cholesterol.png' %}" alt="Cholesterol" class="factor-icon">
+                <span>Cholesterol</span>
+            </div>
+            <div class="factor-item">
+                <img src="{% static 'images/diabetes.png' %}" alt="Diabetes" class="factor-icon">
+                <span>Diabetes</span>
+            </div>
+            <div class="factor-item">
+                <img src="{% static 'images/family.png' %}" alt="Family History" class="factor-icon">
+                <span>Family History</span>
+            </div>
+            <div class="factor-item">
+                <img src="{% static 'images/smok.png' %}" alt="Smoking" class="factor-icon">
+                <span>Smoking</span>
+            </div>
+            <div class="factor-item">
+                <img src="{% static 'images/stress.png' %}" alt="Stress" class="factor-icon">
+                <span>Chronic Stress</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="about-section">
+    <div class="container">
+        <div class="about-content">
+            <div class="about-text">
+                <h2 class="section-title">About HeartCare AI</h2>
+                <p class="about-description">
+                    HeartCare AI is a cutting-edge health technology platform that leverages artificial intelligence 
+                    to provide early detection and risk assessment for heart disease. Our mission is to make 
+                    cardiovascular health screening accessible, accurate, and actionable for everyone.
+                </p>
+                
+                <div class="about-features">
+                    <div class="about-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Clinically validated AI model</span>
+                    </div>
+                    <div class="about-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Privacy-first approach</span>
+                    </div>
+                    <div class="about-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Instant results</span>
+                    </div>
+                    <div class="about-feature">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Personalized recommendations</span>
+                    </div>
+                </div>
+                
+                <div class="about-cta">
+                    <a href="{% url 'signup' %}" class="btn btn-primary">
+                        <i class="fas fa-rocket"></i>
+                        Get Started Today
+                    </a>
+                </div>
+            </div>
+            
+            <div class="about-visual">
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <h4>Health Impact</h4>
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <div class="stats-list">
+                        <div class="stat-item">
+                            <span class="stat-value">655,000</span>
+                            <span class="stat-desc">Americans die from heart disease yearly</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">1 in 4</span>
+                            <span class="stat-desc">Deaths are caused by heart disease</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">80%</span>
+                            <span class="stat-desc">Of heart disease is preventable</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2 class="cta-title">Ready to Check Your Heart Health?</h2>
+            <p class="cta-description">
+                Join thousands of users who have taken control of their cardiovascular health with our AI-powered predictions.
+            </p>
+            <div class="cta-actions">
+                <a href="{% url 'predict' %}" class="btn btn-primary btn-large">
+                    <i class="fas fa-heartbeat"></i>
+                    Start Your Assessment
+                </a>
+                <a href="{% url 'signup' %}" class="btn btn-outline btn-large">
+                    <i class="fas fa-user-plus"></i>
+                    Create Account
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Contact Section -->
+<section id="contact" class="contact-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Get in Touch</h2>
+            <p class="section-description">
+                Have questions about our AI prediction system? We're here to help.
+            </p>
+        </div>
+        
+        <div class="contact-grid">
+            <div class="contact-card">
+                <div class="contact-icon">
+                    <i class="fas fa-envelope"></i>
+                </div>
+                <h4>Email Support</h4>
+                <p>info@heartattackethiopia.org</p>
+            </div>
+            
+            <div class="contact-card">
+                <div class="contact-icon">
+                    <i class="fas fa-phone"></i>
+                </div>
+                <h4>Phone Support</h4>
+                <p>1-800-HEART-AI</p>
+            </div>
+            
+            <div class="contact-card">
+                <div class="contact-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h4>Support Hours</h4>
+                <p>24/7 Available</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

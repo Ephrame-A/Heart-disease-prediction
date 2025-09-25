@@ -2,166 +2,303 @@
 
 {% load static %}
 
-{% block title %}Get Prediction{% endblock %}
+{% block title %}Heart Disease Risk Assessment - HeartCare AI{% endblock %}
 
 {% block content %}
-<div class="form-wrap">
-  <h2>Get Your Risk Prediction</h2>
-  <form id="predict-form" method="post">
-    {% csrf_token %}
-        <div class="grid">
-          <div class="field">
-            <label><img src="{% static 'images/chest.png' %}" alt="Chest pain icon" class="icon"/>Chest Pain</label>
-            <div class="yn">
-              <button type="button" data-field="Chest_Pain" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Chest_Pain" data-value="0" class="yn-btn">No</button>
+
+<section class="predict-section">
+  <div class="predict-container">
+    <div class="predict-header">
+      <div class="header-content">
+        <h1><i class="fas fa-heartbeat"></i> Heart Disease Risk Assessment</h1>
+        <p>Answer a few questions to get your personalized heart disease risk analysis</p>
+        <div class="progress-container">
+          <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <div id="progress-text" class="progress-text">0% Complete</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="predict-form-container">
+      <form id="predict-form" method="post" class="predict-form">
+        {% csrf_token %}
+
+        <div class="form-steps">
+          <!-- Step 1: Symptoms -->
+          <div class="form-step active" data-step="1">
+            <div class="step-header">
+              <h3><i class="fas fa-stethoscope"></i> Current Symptoms</h3>
+              <p>Tell us about any symptoms you may be experiencing</p>
+            </div>
+            <div class="symptoms-grid">
+              <div class="symptom-card" data-field="Chest_Pain">
+                <div class="symptom-icon">
+                  <img src="{% static 'images/chest.png' %}" alt="Chest pain">
+                </div>
+                <h4>Chest Pain</h4>
+                <p>Pain, pressure, or discomfort in chest area</p>
+                <div class="symptom-options">
+                  <button type="button" data-field="Chest_Pain" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Chest_Pain" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="symptom-card" data-field="Shortness_of_Breath">
+                <div class="symptom-icon">
+                  <img src="{% static 'images/breath.png' %}" alt="Shortness of breath">
+                </div>
+                <h4>Shortness of Breath</h4>
+                <p>Difficulty breathing or catching your breath</p>
+                <div class="symptom-options">
+                  <button type="button" data-field="Shortness_of_Breath" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Shortness_of_Breath" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="symptom-card" data-field="Fatigue">
+                <div class="symptom-icon">
+                  <img src="{% static 'images/fatigue.png' %}" alt="Fatigue">
+                </div>
+                <h4>Fatigue</h4>
+                <p>Unusual tiredness or exhaustion</p>
+                <div class="symptom-options">
+                  <button type="button" data-field="Fatigue" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Fatigue" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="symptom-card" data-field="Palpitations">
+                <div class="symptom-icon">
+                  <img src="{% static 'images/palpitation.png' %}" alt="Palpitations">
+                </div>
+                <h4>Palpitations</h4>
+                <p>Heart racing or irregular heartbeat</p>
+                <div class="symptom-options">
+                  <button type="button" data-field="Palpitations" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Palpitations" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="symptom-card" data-field="Dizziness">
+                <div class="symptom-icon">
+                  <img src="{% static 'images/dizzy.png' %}" alt="Dizziness">
+                </div>
+                <h4>Dizziness</h4>
+                <p>Feeling lightheaded or dizzy</p>
+                <div class="symptom-options">
+                  <button type="button" data-field="Dizziness" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Dizziness" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="symptom-card" data-field="Swelling">
+                <div class="symptom-icon">
+                  <img src="{% static 'images/swell.png' %}" alt="Swelling">
+                </div>
+                <h4>Swelling</h4>
+                <p>Swelling in legs, ankles, or feet</p>
+                <div class="symptom-options">
+                  <button type="button" data-field="Swelling" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Swelling" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="symptom-card" data-field="Pain_Arms_Jaw_Back">
+                <div class="symptom-icon">
+                  <img src="{% static 'images/pain.png' %}" alt="Pain in arms/jaw/back">
+                </div>
+                <h4>Pain in Arms/Jaw/Back</h4>
+                <p>Pain radiating to arms, jaw, or back</p>
+                <div class="symptom-options">
+                  <button type="button" data-field="Pain_Arms_Jaw_Back" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Pain_Arms_Jaw_Back" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="symptom-card" data-field="Cold_Sweats_Nausea">
+                <div class="symptom-icon">
+                  <img src="{% static 'images/sweat.png' %}" alt="Cold sweats or nausea">
+                </div>
+                <h4>Cold Sweats / Nausea</h4>
+                <p>Cold sweating or feeling nauseous</p>
+                <div class="symptom-options">
+                  <button type="button" data-field="Cold_Sweats_Nausea" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Cold_Sweats_Nausea" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="field">
-            <label><img src="{% static 'images/breath.png' %}" alt="Shortness of breath icon" class="icon"/>Shortness of Breath</label>
-            <div class="yn">
-              <button type="button" data-field="Shortness_of_Breath" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Shortness_of_Breath" data-value="0" class="yn-btn">No</button>
+          <!-- Step 2: Medical History -->
+          <div class="form-step" data-step="2">
+            <div class="step-header">
+              <h3><i class="fas fa-notes-medical"></i> Medical History</h3>
+              <p>Information about your medical conditions</p>
+            </div>
+            <div class="medical-grid">
+              <div class="medical-card" data-field="High_BP">
+                <div class="medical-icon">
+                  <img src="{% static 'images/highbp.png' %}" alt="High blood pressure">
+                </div>
+                <h4>High Blood Pressure</h4>
+                <p>Hypertension or elevated blood pressure</p>
+                <div class="medical-options">
+                  <button type="button" data-field="High_BP" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="High_BP" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="medical-card" data-field="High_Cholesterol">
+                <div class="medical-icon">
+                  <img src="{% static 'images/cholesterol.png' %}" alt="High cholesterol">
+                </div>
+                <h4>High Cholesterol</h4>
+                <p>Elevated cholesterol levels</p>
+                <div class="medical-options">
+                  <button type="button" data-field="High_Cholesterol" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="High_Cholesterol" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="medical-card" data-field="Diabetes">
+                <div class="medical-icon">
+                  <img src="{% static 'images/diabetes.png' %}" alt="Diabetes">
+                </div>
+                <h4>Diabetes</h4>
+                <p>Type 1 or Type 2 diabetes</p>
+                <div class="medical-options">
+                  <button type="button" data-field="Diabetes" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Diabetes" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="field">
-            <label><img src="{% static 'images/fatigue.png' %}" alt="Fatigue icon" class="icon"/>Fatigue</label>
-            <div class="yn">
-              <button type="button" data-field="Fatigue" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Fatigue" data-value="0" class="yn-btn">No</button>
+          <!-- Step 3: Lifestyle Factors -->
+          <div class="form-step" data-step="3">
+            <div class="step-header">
+              <h3><i class="fas fa-running"></i> Lifestyle Factors</h3>
+              <p>Your daily habits and lifestyle choices</p>
+            </div>
+            <div class="lifestyle-grid">
+              <div class="lifestyle-card" data-field="Smoking">
+                <div class="lifestyle-icon">
+                  <img src="{% static 'images/smok.png' %}" alt="Smoking">
+                </div>
+                <h4>Smoking</h4>
+                <p>Current or recent smoking habit</p>
+                <div class="lifestyle-options">
+                  <button type="button" data-field="Smoking" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Smoking" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="lifestyle-card" data-field="Obesity">
+                <div class="lifestyle-icon">
+                  <img src="{% static 'images/obesity.png' %}" alt="Obesity">
+                </div>
+                <h4>Obesity</h4>
+                <p>Significantly overweight (BMI > 30)</p>
+                <div class="lifestyle-options">
+                  <button type="button" data-field="Obesity" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Obesity" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="lifestyle-card" data-field="Sedentary_Lifestyle">
+                <div class="lifestyle-icon">
+                  <img src="{% static 'images/sedentary.png' %}" alt="Sedentary lifestyle">
+                </div>
+                <h4>Sedentary Lifestyle</h4>
+                <p>Limited physical activity or exercise</p>
+                <div class="lifestyle-options">
+                  <button type="button" data-field="Sedentary_Lifestyle" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Sedentary_Lifestyle" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
+              <div class="lifestyle-card" data-field="Chronic_Stress">
+                <div class="lifestyle-icon">
+                  <img src="{% static 'images/stress.png' %}" alt="Chronic stress">
+                </div>
+                <h4>Chronic Stress</h4>
+                <p>Ongoing stress or anxiety</p>
+                <div class="lifestyle-options">
+                  <button type="button" data-field="Chronic_Stress" data-value="1" class="yn-btn inactive">Yes</button>
+                  <button type="button" data-field="Chronic_Stress" data-value="0" class="yn-btn">No</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="field">
-            <label><img src="{% static 'images/palpitation.png' %}" alt="Palpitations icon" class="icon"/>Palpitations</label>
-            <div class="yn">
-              <button type="button" data-field="Palpitations" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Palpitations" data-value="0" class="yn-btn">No</button>
+          <!-- Step 4: Personal Information -->
+          <div class="form-step" data-step="4">
+            <div class="step-header">
+              <h3><i class="fas fa-user"></i> Personal Information</h3>
+              <p>Basic demographic information</p>
             </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/dizzy.png' %}" alt="Dizziness icon" class="icon"/>Dizziness</label>
-            <div class="yn">
-              <button type="button" data-field="Dizziness" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Dizziness" data-value="0" class="yn-btn">No</button>
+            <div class="personal-info">
+              <div class="info-row">
+                <div class="info-card" data-field="Family_History">
+                  <div class="info-icon">
+                    <img src="{% static 'images/family.png' %}" alt="Family history">
+                  </div>
+                  <h4>Family History</h4>
+                  <p>Family history of heart disease</p>
+                  <div class="info-options">
+                    <button type="button" data-field="Family_History" data-value="1" class="yn-btn inactive">Yes</button>
+                    <button type="button" data-field="Family_History" data-value="0" class="yn-btn">No</button>
+                  </div>
+                </div>
+                <div class="info-card" data-field="Gender">
+                  <div class="info-icon">
+                    <img src="{% static 'images/gender.png' %}" alt="Gender">
+                  </div>
+                  <h4>Gender</h4>
+                  <p>Biological sex</p>
+                  <div class="info-options">
+                    <button type="button" data-field="Gender" data-value="1" class="yn-btn">Male</button>
+                    <button type="button" data-field="Gender" data-value="0" class="yn-btn inactive">Female</button>
+                  </div>
+                </div>
+              </div>
+              <div class="age-input">
+                <label for="Age" class="age-label">
+                  <i class="fas fa-calendar-alt"></i>
+                  Age
+                </label>
+                <div class="age-container">
+                  <input type="number" id="Age" name="Age" min="18" max="120" value="35" placeholder="Enter your age" class="age-field">
+                  <span class="age-unit">years</span>
+                </div>
+              </div>
             </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/swell.png' %}" alt="Swelling icon" class="icon"/>Swelling</label>
-            <div class="yn">
-              <button type="button" data-field="Swelling" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Swelling" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/pain.png' %}" alt="Pain in arms/jaw/back icon" class="icon"/>Pain Arms/Jaw/Back</label>
-            <div class="yn">
-              <button type="button" data-field="Pain_Arms_Jaw_Back" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Pain_Arms_Jaw_Back" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/sweat.png' %}" alt="Cold sweats or nausea icon" class="icon"/>Cold Sweats / Nausea</label>
-            <div class="yn">
-              <button type="button" data-field="Cold_Sweats_Nausea" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Cold_Sweats_Nausea" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/highbp.png' %}" alt="High blood pressure icon" class="icon"/>High BP</label>
-            <div class="yn">
-              <button type="button" data-field="High_BP" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="High_BP" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/cholesterol.png' %}" alt="High cholesterol icon" class="icon"/>High Cholesterol</label>
-            <div class="yn">
-              <button type="button" data-field="High_Cholesterol" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="High_Cholesterol" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/diabetes.png' %}" alt="Diabetes icon" class="icon"/>Diabetes</label>
-            <div class="yn">
-              <button type="button" data-field="Diabetes" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Diabetes" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/smok.png' %}" alt="Smoking icon" class="icon"/>Smoking</label>
-            <div class="yn">
-              <button type="button" data-field="Smoking" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Smoking" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/obesity.png' %}" alt="Obesity icon" class="icon"/>Obesity</label>
-            <div class="yn">
-              <button type="button" data-field="Obesity" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Obesity" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/sedentary.png' %}" alt="Sedentary lifestyle icon" class="icon"/>Sedentary Lifestyle</label>
-            <div class="yn">
-              <button type="button" data-field="Sedentary_Lifestyle" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Sedentary_Lifestyle" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/family.png' %}" alt="Family history icon" class="icon"/>Family History</label>
-            <div class="yn">
-              <button type="button" data-field="Family_History" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Family_History" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/stress.png' %}" alt="Chronic stress icon" class="icon"/>Chronic Stress</label>
-            <div class="yn">
-              <button type="button" data-field="Chronic_Stress" data-value="1" class="yn-btn inactive">Yes</button>
-              <button type="button" data-field="Chronic_Stress" data-value="0" class="yn-btn">No</button>
-            </div>
-          </div>
-
-          <div class="field">
-            <label><img src="{% static 'images/gender.png' %}" alt="Gender icon" class="icon"/>Gender (1=Male, 0=Female)</label>
-            <div class="yn">
-              <button type="button" data-field="Gender" data-value="1" class="yn-btn inactive">Male</button>
-              <button type="button" data-field="Gender" data-value="0" class="yn-btn">Female</button>
-            </div>
-          </div>
-
-          <div class="field full">
-            <label>Age</label>
-            <input type="number" id="Age" name="Age" min="0" max="120" placeholder="Enter your age" style="color: black;">
           </div>
         </div>
 
-        <div class="actions">
-          <button id="submit" class="btn primary">Predict</button>
+        <!-- Navigation Buttons -->
+        <div class="form-navigation">
+          <button type="button" id="prev-btn" class="btn btn-outline" style="display: none;">
+            <i class="fas fa-arrow-left"></i>
+            Previous
+          </button>
+          <button type="button" id="next-btn" class="btn btn-primary">
+            Next
+            <i class="fas fa-arrow-right"></i>
+          </button>
+          <button type="submit" id="submit-btn" class="btn btn-primary" style="display: none;">
+            <i class="fas fa-chart-line"></i>
+            Get Prediction
+          </button>
         </div>
 
+        <!-- Results Section -->
         <div id="result" class="result" hidden>
-          <div id="result-bar" class="result-bar"></div>
-          <div id="result-label" class="result-label"></div>
+          <div class="result-container">
+            <div class="result-header">
+              <h2>Your Heart Disease Risk Assessment</h2>
+            </div>
+            <div class="result-bar-container">
+              <div id="result-bar" class="result-bar"></div>
+            </div>
+            <div id="result-label" class="result-label">0% — Low Risk</div>
+          </div>
         </div>
       </form>
-    </main>
+    </div>
+  </div>
+</section>
 
-    <script src="{% static 'js/predict.js' %}"></script>
+<script src="{% static 'js/predict.js' %}"></script>
+
 {% endblock %}

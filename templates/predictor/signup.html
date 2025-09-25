@@ -1,62 +1,362 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Signup{% endblock %}
+{% block title %}Sign Up - HeartCare AI{% endblock %}
 
 {% block content %}
-<div class="form-wrap">
-    <h2>Signup</h2>
-    <form id="signup-form">
-        <div class="field">
-            <label for="username">Username</label>
-            <input type="text" id="username" required>
+<section class="auth-section">
+    <div class="auth-container">
+        <!-- Left Side - Branding -->
+        <div class="auth-branding">
+            <div class="branding-content">
+                <div class="branding-icon">
+                    <div class="pulse-heart">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                </div>
+                
+                <h2 class="branding-title">Join HeartCare AI Today</h2>
+                <p class="branding-description">
+                    Start your journey to better heart health. Get personalized AI predictions and take control of your cardiovascular wellness.
+                </p>
+                
+                <div class="signup-benefits">
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="benefit-text">
+                            <h4>AI-Powered Predictions</h4>
+                            <p>Get accurate risk assessments using advanced machine learning</p>
+                        </div>
+                    </div>
+                    
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                        <div class="benefit-text">
+                            <h4>Medical Grade Analysis</h4>
+                            <p>Clinically validated algorithms for reliable results</p>
+                        </div>
+                    </div>
+                    
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="benefit-text">
+                            <h4>Anywhere Access</h4>
+                            <p>Check your heart health from any device, anytime</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="field">
-            <label for="email">Email</label>
-            <input type="email" id="email" required>
+        
+        <!-- Right Side - Signup Form -->
+        <div class="auth-form-container">
+            <div class="auth-form">
+                <div class="form-header">
+                    <h1>Create Account</h1>
+                    <p>Join thousands taking control of their heart health</p>
+                </div>
+                
+                <form id="signup-form" class="modern-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="first_name" class="form-label">
+                                <i class="fas fa-user"></i>
+                                First Name
+                            </label>
+                            <div class="input-container">
+                                <input 
+                                    type="text" 
+                                    id="first_name" 
+                                    class="form-input" 
+                                    placeholder="Enter first name"
+                                >
+                                <div class="input-focus-border"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="last_name" class="form-label">
+                                <i class="fas fa-user"></i>
+                                Last Name
+                            </label>
+                            <div class="input-container">
+                                <input 
+                                    type="text" 
+                                    id="last_name" 
+                                    class="form-input" 
+                                    placeholder="Enter last name"
+                                >
+                                <div class="input-focus-border"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-at"></i>
+                            Username
+                        </label>
+                        <div class="input-container">
+                            <input 
+                                type="text" 
+                                id="username" 
+                                class="form-input" 
+                                placeholder="Choose a username"
+                                required
+                            >
+                            <div class="input-focus-border"></div>
+                            <div class="input-validation">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="form-label">
+                            <i class="fas fa-envelope"></i>
+                            Email Address
+                        </label>
+                        <div class="input-container">
+                            <input 
+                                type="email" 
+                                id="email" 
+                                class="form-input" 
+                                placeholder="Enter your email"
+                                required
+                            >
+                            <div class="input-focus-border"></div>
+                            <div class="input-validation">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i>
+                            Password
+                        </label>
+                        <div class="input-container">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                class="form-input" 
+                                placeholder="Create a strong password"
+                                required
+                            >
+                            <button type="button" class="password-toggle" id="password-toggle">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <div class="input-focus-border"></div>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-meter">
+                                <div class="strength-fill"></div>
+                            </div>
+                            <span class="strength-text">Password strength</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="checkbox-container terms-checkbox">
+                            <input type="checkbox" id="terms" required>
+                            <span class="checkmark"></span>
+                            I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full loading-btn">
+                        <span class="btn-text">
+                            <i class="fas fa-user-plus"></i>
+                            Create Account
+                        </span>
+                        <div class="btn-loading">
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </button>
+                    
+                    <div class="divider">
+                        <span>or</span>
+                    </div>
+                    
+                    <button type="button" class="btn btn-outline btn-full social-btn">
+                        <i class="fab fa-google"></i>
+                        Sign up with Google
+                    </button>
+                </form>
+                
+                <div class="form-footer">
+                    <p>Already have an account? 
+                        <a href="{% url 'login' %}" class="auth-link">Sign in here</a>
+                    </p>
+                </div>
+                
+                <div id="message" class="message-container"></div>
+            </div>
         </div>
-        <div class="field">
-            <label for="password">Password</label>
-            <input type="password" id="password" required>
-        </div>
-        <div class="field">
-            <label for="first_name">First Name</label>
-            <input type="text" id="first_name">
-        </div>
-        <div class="field">
-            <label for="last_name">Last Name</label>
-            <input type="text" id="last_name">
-        </div>
-        <button type="submit" class="btn primary">Signup</button>
-    </form>
-    <p>Already have an account? <a href="{% url 'login' %}">Login</a></p>
-    <div id="message"></div>
-</div>
+    </div>
+</section>
 
 <script>
-document.getElementById('signup-form').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const username = document.getElementById('username').value;
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
-    const first_name = document.getElementById('first_name').value;
-    const last_name = document.getElementById('last_name').value;
-
-    try {
-        const response = await fetch('/api/register/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, email, password, first_name, last_name })
-        });
-        const data = await response.json();
-        if (response.ok) {
-            document.getElementById('message').textContent = 'Signup successful! Please login.';
-            setTimeout(() => window.location.href = '/login/', 2000);
-        } else {
-            document.getElementById('message').textContent = 'Signup failed: ' + JSON.stringify(data);
-        }
-    } catch (error) {
-        document.getElementById('message').textContent = 'Error: ' + error.message;
+document.addEventListener('DOMContentLoaded', function() {
+    // Password toggle functionality
+    const passwordToggle = document.getElementById('password-toggle');
+    const passwordInput = document.getElementById('password');
+    
+    passwordToggle.addEventListener('click', function() {
+        const type = passwordInput.type === 'password' ? 'text' : 'password';
+        passwordInput.type = type;
+        
+        const icon = this.querySelector('i');
+        icon.classList.toggle('fa-eye');
+        icon.classList.toggle('fa-eye-slash');
+    });
+    
+    // Password strength meter
+    const strengthMeter = document.querySelector('.strength-fill');
+    const strengthText = document.querySelector('.strength-text');
+    
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        const strength = calculatePasswordStrength(password);
+        
+        strengthMeter.style.width = strength.percentage + '%';
+        strengthMeter.className = 'strength-fill ' + strength.class;
+        strengthText.textContent = strength.text;
+    });
+    
+    function calculatePasswordStrength(password) {
+        let score = 0;
+        
+        if (password.length >= 8) score += 25;
+        if (password.match(/[a-z]/)) score += 25;
+        if (password.match(/[A-Z]/)) score += 25;
+        if (password.match(/[0-9]/)) score += 25;
+        if (password.match(/[^a-zA-Z0-9]/)) score += 25;
+        
+        if (score <= 25) return { percentage: score, class: 'weak', text: 'Weak password' };
+        if (score <= 50) return { percentage: score, class: 'fair', text: 'Fair password' };
+        if (score <= 75) return { percentage: score, class: 'good', text: 'Good password' };
+        return { percentage: score, class: 'strong', text: 'Strong password' };
     }
+    
+    // Form validation
+    const usernameInput = document.getElementById('username');
+    const emailInput = document.getElementById('email');
+    
+    usernameInput.addEventListener('blur', function() {
+        validateInput(this, this.value.length >= 3, 'Username must be at least 3 characters');
+    });
+    
+    emailInput.addEventListener('blur', function() {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        validateInput(this, emailRegex.test(this.value), 'Please enter a valid email address');
+    });
+    
+    function validateInput(input, isValid, errorMessage) {
+        const container = input.parentElement;
+        const validation = container.querySelector('.input-validation');
+        
+        if (validation) {
+            if (isValid) {
+                container.classList.add('valid');
+                container.classList.remove('invalid');
+            } else {
+                container.classList.add('invalid');
+                container.classList.remove('valid');
+            }
+        }
+    }
+    
+    // Form submission with loading state
+    const signupForm = document.getElementById('signup-form');
+    const submitBtn = signupForm.querySelector('.loading-btn');
+    const btnText = submitBtn.querySelector('.btn-text');
+    const btnLoading = submitBtn.querySelector('.btn-loading');
+    const messageContainer = document.getElementById('message');
+    
+    signupForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        // Show loading state
+        submitBtn.classList.add('loading');
+        btnText.style.opacity = '0';
+        btnLoading.style.opacity = '1';
+        messageContainer.innerHTML = '';
+        
+        const username = document.getElementById('username').value;
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const first_name = document.getElementById('first_name').value;
+        const last_name = document.getElementById('last_name').value;
+
+        try {
+            const response = await fetch('/api/register/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password, first_name, last_name })
+            });
+            const data = await response.json();
+            
+            if (response.ok) {
+                showMessage('Account created successfully! Redirecting to login...', 'success');
+                setTimeout(() => {
+                    window.location.href = '/login/';
+                }, 2000);
+            } else {
+                let errorMessage = 'Registration failed. ';
+                if (data.username) errorMessage += 'Username: ' + data.username[0] + ' ';
+                if (data.email) errorMessage += 'Email: ' + data.email[0] + ' ';
+                if (data.password) errorMessage += 'Password: ' + data.password[0];
+                
+                showMessage(errorMessage, 'error');
+                resetButton();
+            }
+        } catch (error) {
+            showMessage('Connection error. Please check your internet and try again.', 'error');
+            resetButton();
+        }
+    });
+    
+    function resetButton() {
+        submitBtn.classList.remove('loading');
+        btnText.style.opacity = '1';
+        btnLoading.style.opacity = '0';
+    }
+    
+    function showMessage(text, type) {
+        messageContainer.innerHTML = `
+            <div class="message ${type}">
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                <span>${text}</span>
+            </div>
+        `;
+    }
+    
+    // Input focus effects
+    const inputs = document.querySelectorAll('.form-input');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+        });
+        
+        input.addEventListener('blur', function() {
+            if (!this.value) {
+                this.parentElement.classList.remove('focused');
+            }
+        });
+        
+        // Check for pre-filled inputs
+        if (input.value) {
+            input.parentElement.classList.add('focused');
+        }
+    });
 });
 </script>
 {% endblock %}

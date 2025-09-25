@@ -1,54 +1,82 @@
 document.addEventListener('DOMContentLoaded', function(){
-  // Check authentication on page load
-  const token = localStorage.getItem('access_token');
-  if (!token) {
-    // Silently redirect to login page
+  // Check if user is authenticated via Django session
+  if (!window.djangoUserAuthenticated || window.djangoUserAuthenticated === 'false') {
     window.location.href = '/login/';
     return;
   }
 
-  // Validate token by making a test request
-  fetch('/api/profile/', {
-    headers: { 'Authorization': `Bearer ${token}` }
-  }).then(response => {
-    if (response.status === 401) {
-      // Token invalid, try refresh
-      const refreshToken = localStorage.getItem('refresh_token');
-      if (refreshToken) {
-        return fetch('/api/token/refresh/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refresh: refreshToken })
-        }).then(refreshResponse => {
-          if (refreshResponse.ok) {
-            return refreshResponse.json().then(data => {
-              localStorage.setItem('access_token', data.access);
-              return true;
-            });
-          } else {
-            throw new Error('Refresh failed');
-          }
-        });
-      } else {
-        throw new Error('No refresh token');
+  // User is authenticated, get JWT tokens for API calls
+  let token = localStorage.getItem('access_token');
+  
+  if (!token) {
+    // User is authenticated via Django but no JWT tokens - get them
+    fetch('/api/tokens/', {
+      method: 'GET',
+      credentials: 'include', // Include cookies for session auth
+      headers: { 
+        'X-Requested-With': 'XMLHttpRequest'
       }
-    }
-    return response.ok;
-  }).catch(error => {
-    console.error('Auth validation error:', error);
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    // Silently redirect to login page
+    }).then(response => {
+      if (response.ok) {
+        return response.json();
+      }
+      throw new Error('Failed to get tokens');
+    }).then(data => {
+      localStorage.setItem('access_token', data.access);
+      localStorage.setItem('refresh_token', data.refresh);
+      setupPredictionForm();
+    }).catch(error => {
+      console.error('Failed to get JWT tokens:', error);
+      // Still setup the form, API calls will use session auth fallback
+      setupPredictionForm();
+    });
+  } else if (token) {
+    // Validate token
+    fetch('/api/profile/', {
+      headers: { 'Authorization': `Bearer ${token}` }
+    }).then(response => {
+      if (response.status === 401) {
+        // Token invalid, try refresh
+        const refreshToken = localStorage.getItem('refresh_token');
+        if (refreshToken) {
+          return fetch('/api/token/refresh/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh: refreshToken })
+          }).then(refreshResponse => {
+            if (refreshResponse.ok) {
+              return refreshResponse.json().then(data => {
+                localStorage.setItem('access_token', data.access);
+                return true;
+              });
+            } else {
+              throw new Error('Refresh failed');
+            }
+          });
+        } else {
+          throw new Error('No refresh token');
+        }
+      }
+      return response.ok;
+    }).catch(error => {
+      console.error('Auth validation error:', error);
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('refresh_token');
+      if (!window.djangoUserAuthenticated) {
+        window.location.href = '/login/';
+        return;
+      }
+    }).then(isValid => {
+      if (isValid !== true && !window.djangoUserAuthenticated) {
+        return; // Already redirected
+      }
+      setupPredictionForm();
+    });
+  } else {
+    // No token and not Django authenticated
     window.location.href = '/login/';
     return;
-  }).then(isValid => {
-    if (isValid !== true) {
-      return; // Already redirected
-    }
-
-    // Continue with form setup only if authenticated
-    setupPredictionForm();
-  });
+  }
 });
 
 function setupPredictionForm() {
@@ -57,13 +85,36 @@ function setupPredictionForm() {
   const result = document.getElementById('result')
   const resultBar = document.getElementById('result-bar')
   const resultLabel = document.getElementById('result-label')
+  const nextBtn = document.getElementById('next-btn')
+  const prevBtn = document.getElementById('prev-btn')
+  const submitBtn = document.getElementById('submit-btn')
+  const progressFill = document.getElementById('progress-fill')
+  const progressText = document.getElementById('progress-text')
 
   const fieldValues = {}
+  let currentStep = 1
+  const totalSteps = 4
 
   // list of binary fields (kept in sync with the template)
   const binary = ['Chest_Pain','Shortness_of_Breath','Fatigue','Palpitations','Dizziness','Swelling','Pain_Arms_Jaw_Back','Cold_Sweats_Nausea','High_BP','High_Cholesterol','Diabetes','Smoking','Obesity','Sedentary_Lifestyle','Family_History','Chronic_Stress','Gender']
   // Set default value 0 ('No') for all binary fields
   binary.forEach(k => { fieldValues[k] = 0 })
+
+  function showStep(step) {
+    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'))
+    document.querySelector(`.form-step[data-step="${step}"]`).classList.add('active')
+    prevBtn.style.display = step > 1 ? 'inline-block' : 'none'
+    nextBtn.style.display = step < totalSteps ? 'inline-block' : 'none'
+    submitBtn.style.display = step === totalSteps ? 'inline-block' : 'none'
+    updateProgress()
+  }
+
+  function updateProgress() {
+    const progress = ((currentStep - 1) / (totalSteps - 1)) * 100
+    progressFill.style.width = progress + '%'
+    progressText.textContent = Math.round(progress) + '% Complete'
+  }
+
   ynBtns.forEach(b => {
     b.addEventListener('click', () => {
       const field = b.dataset.field
@@ -73,6 +124,22 @@ function setupPredictionForm() {
       b.classList.remove('inactive')
     })
   })
+
+  nextBtn.addEventListener('click', () => {
+    if (currentStep < totalSteps) {
+      currentStep++
+      showStep(currentStep)
+    }
+  })
+
+  prevBtn.addEventListener('click', () => {
+    if (currentStep > 1) {
+      currentStep--
+      showStep(currentStep)
+    }
+  })
+
+  showStep(currentStep)
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault()

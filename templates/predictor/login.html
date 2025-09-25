@@ -1,48 +1,190 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Login{% endblock %}
+{% block title %}Login - HeartCare AI{% endblock %}
 
 {% block content %}
-<div class="form-wrap">
-    <h2>Login</h2>
-    <form id="login-form">
-        <div class="field">
-            <label for="username">Username</label>
-            <input type="text" id="username" required>
+<section class="auth-section">
+    <div class="auth-container">
+        <!-- Left Side - Branding -->
+        <div class="auth-branding">
+            <div class="branding-content">
+                <div class="branding-icon">
+                    <div class="pulse-heart">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                </div>
+                
+                <h2 class="branding-title">Welcome Back to HeartCare AI</h2>
+                <p class="branding-description">
+                    Your journey to better heart health continues here. Access your personalized dashboard and get instant AI-powered predictions.
+                </p>
+                
+                <div class="branding-features">
+                    <div class="feature-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure & Private</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Advanced Analytics</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-clock"></i>
+                        <span>Instant Results</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="floating-elements">
+                <div class="floating-element element-1">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <div class="floating-element element-2">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <div class="floating-element element-3">
+                    <i class="fas fa-heart"></i>
+                </div>
+            </div>
         </div>
-        <div class="field">
-            <label for="password">Password</label>
-            <input type="password" id="password" required>
+        
+        <!-- Right Side - Login Form -->
+        <div class="auth-form-container">
+            <div class="auth-form">
+                <div class="form-header">
+                    <h1>Sign In</h1>
+                    <p>Enter your credentials to access your account</p>
+                </div>
+                
+                <form id="login-form" method="post" class="modern-form">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user"></i>
+                            Username
+                        </label>
+                        <div class="input-container">
+                            <input 
+                                type="text" 
+                                id="username" 
+                                name="username"
+                                class="form-input" 
+                                placeholder="Enter your username"
+                                required
+                            >
+                            <div class="input-focus-border"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i>
+                            Password
+                        </label>
+                        <div class="input-container">
+                            <input 
+                                type="password" 
+                                id="password" 
+                                name="password"
+                                class="form-input" 
+                                placeholder="Enter your password"
+                                required
+                            >
+                            <button type="button" class="password-toggle" id="password-toggle">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <div class="input-focus-border"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-options">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="remember-me">
+                            <span class="checkmark"></span>
+                            Remember me
+                        </label>
+                        <a href="#" class="forgot-password">Forgot password?</a>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-full loading-btn">
+                        <span class="btn-text">
+                            <i class="fas fa-sign-in-alt"></i>
+                            Sign In
+                        </span>
+                        <div class="btn-loading">
+                            <div class="loading-spinner"></div>
+                        </div>
+                    </button>
+                    
+
+                </form>
+                
+                <div class="form-footer">
+                    <p>Don't have an account? 
+                        <a href="{% url 'signup' %}" class="auth-link">Create one now</a>
+                    </p>
+                </div>
+                
+                <div id="message" class="message-container">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                                <i class="fas {% if message.tags == 'error' %}fa-exclamation-circle{% else %}fa-check-circle{% endif %}"></i>
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            </div>
         </div>
-        <button type="submit" class="btn primary">Login</button>
-    </form>
-    <p>Don't have an account? <a href="{% url 'signup' %}">Signup</a></p>
-    <div id="message"></div>
-</div>
+    </div>
+</section>
 
 <script>
-document.getElementById('login-form').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    const username = document.getElementById('username').value;
-    const password = document.getElementById('password').value;
-
-    try {
-        const response = await fetch('/api/token/', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ username, password })
-        });
-        const data = await response.json();
-        if (response.ok) {
-            localStorage.setItem('access_token', data.access);
-            localStorage.setItem('refresh_token', data.refresh);
-            window.location.href = '/predict/';
-        } else {
-            document.getElementById('message').textContent = 'Login failed: ' + JSON.stringify(data);
-        }
-    } catch (error) {
-        document.getElementById('message').textContent = 'Error: ' + error.message;
+document.addEventListener('DOMContentLoaded', function() {
+    // Password toggle functionality
+    const passwordToggle = document.getElementById('password-toggle');
+    const passwordInput = document.getElementById('password');
+    
+    passwordToggle.addEventListener('click', function() {
+        const type = passwordInput.type === 'password' ? 'text' : 'password';
+        passwordInput.type = type;
+        
+        const icon = this.querySelector('i');
+        icon.classList.toggle('fa-eye');
+        icon.classList.toggle('fa-eye-slash');
+    });
+    
+    // Form submission - let Django handle it
+    // The JavaScript validation and loading states are handled by Django messages
+    
+    function resetButton() {
+        submitBtn.classList.remove('loading');
+        btnText.style.opacity = '1';
+        btnLoading.style.opacity = '0';
     }
+    
+    // Django handles form submission and messages now
+    
+    // Input focus effects
+    const inputs = document.querySelectorAll('.form-input');
+    inputs.forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+        });
+        
+        input.addEventListener('blur', function() {
+            if (!this.value) {
+                this.parentElement.classList.remove('focused');
+            }
+        });
+        
+        // Check for pre-filled inputs
+        if (input.value) {
+            input.parentElement.classList.add('focused');
+        }
+    });
 });
 </script>
 {% endblock %}
